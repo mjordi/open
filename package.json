@@ -20,14 +20,14 @@
     "serve": "npx http-server frontend/public -p 8000"
   },
   "devDependencies": {
-    "@nomicfoundation/hardhat-ethers": "^4.2.2",
+    "@nomicfoundation/hardhat-ethers": "^4.2.3",
     "@nomicfoundation/hardhat-ethers-chai-matchers": "^3.0.13",
-    "@nomicfoundation/hardhat-mocha": "^4.0.1",
-    "@vitest/ui": "^5.1.1",
+    "@nomicfoundation/hardhat-mocha": "^4.0.2",
+    "@vitest/ui": "^5.1.2",
     "chai": "^6.3.0",
     "ethers": "^6.17.0",
     "happy-dom": "^21.0.4",
-    "hardhat": "^3.21.2",
+    "hardhat": "^3.23.0",
     "jsdom": "^31.0.1",
     "vitest": "^5.0.0"
   },

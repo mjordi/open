@@ -244,6 +244,7 @@ survives that, so the pin is the durable fix and the lockfile bump alone is not.
 | `diff` | `^8.0.3` | Security pin inherited from "Fix vulnerable dependencies" (#126) |
 | `glob` | `>=11.1.0` | Build-compatibility pin, not an advisory (see #126-era Vercel build fixes) |
 | `js-yaml` | `^4.3.1` | GHSA-5p4m-2wfm-xmqj (high); reached via `mocha` |
+| `minimatch` | `^11.0.1` | GHSA-g3hv-75wg-m249 (moderate) — globparts amplification DoS; `mocha@12` still declares `^10.2.2` and no 10.x is patched, so this deliberately lifts it to 11.x (same line `glob` uses; contract + frontend tests pass) |
 | `postcss` | `^8.5.18` | GHSA-r28c-9q8g-f849 (high); reached via `vitest` → `vite` |
 | `serialize-javascript` | `^7.0.5` | Security pin inherited from "Fix vulnerable dependencies" (#126) |
 | `undici@<6.28.0` | `^6.28.0` | CVE-2026-15157, CVE-2026-16728, CVE-2026-16729 (moderate); reached via `@nomicfoundation/hardhat-utils` |

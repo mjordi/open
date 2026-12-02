@@ -1,3 +1,0 @@
-# Project Configuration
-
-@AGENTS.md

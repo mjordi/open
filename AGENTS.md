@@ -4,7 +4,7 @@ This file provides context and instructions to help AI coding agents work on the
 
 ## Context7 Integration
 
-Always use context7 when I need code generation, setup or configuration steps, or library/API documentation. This means you should automatically use the Context7 MCP tools to resolve library id and get library docs without me having to explicitly ask.
+Use the Context7 MCP tools to look up current documentation for the libraries this project depends on (Hardhat 3, ethers v6, Vitest, Solidity) before writing setup, configuration, or API-dependent code whose current API you are unsure of.
 
 ## Project Overview
 
@@ -13,7 +13,7 @@ OPEN is a blockchain-based access management system implementing role-based acce
 ### Technology Stack
 - **Smart Contracts**: Solidity ^0.8.20
 - **Development Framework**: Hardhat
-- **Blockchain Interaction**: Web3.js
+- **Blockchain Interaction**: ethers.js v6 (frontend loads it from a CDN; tests use `@nomicfoundation/hardhat-ethers`)
 - **Frontend**: Vanilla JavaScript (no framework)
 - **Node Version**: >=24.0.0
 
@@ -39,11 +39,10 @@ npm run build
 # Start local Hardhat node
 npx hardhat node
 
-# Deploy contracts locally
-npx hardhat run scripts/deploy.js --network localhost
+# Deploy contracts: use the Deploy form in the frontend (`deployContract` in frontend/src/js/app.js)
 
-# Run tests
-npx hardhat test
+# Run all tests (contract + frontend)
+npm run test:all
 
 # Clean build artifacts
 npx hardhat clean
@@ -51,21 +50,19 @@ npx hardhat clean
 
 ## Testing Protocol
 
-**CRITICAL**: All changes to smart contracts or core functionality MUST be verified with tests before completing any task.
+Verify changes to smart contracts or core functionality with the full test suite before reporting a task complete.
 
 ### Required Testing Steps
 1. Run the full suite: `npm run test:all` (contract tests plus frontend tests)
-2. Verify all 149 contract tests and 68 frontend tests pass (100% success rate)
+2. Confirm every contract and frontend test passes
 3. Update tests when adding new functionality
 4. Add tests for any new input validation
 
 ### Test Organization
-- `test/AccessManagement.test.js` - 93 tests for access control contract
-- `test/AssetTracker.test.js` - 24 tests for asset tracking
-- `test/RoleBasedAcl.test.js` - 32 tests for role-based ACL
-- `test/frontend/*.test.js` - 68 Vitest tests for the frontend modules
-
-**NEVER mark a task complete without running and passing all tests.**
+- `test/AccessManagement.test.js` - access control contract (Hardhat + Mocha)
+- `test/AssetTracker.test.js` - asset tracking
+- `test/RoleBasedAcl.test.js` - role-based ACL
+- `test/frontend/*.test.js` - Vitest tests for the frontend modules
 
 ## Code Conventions
 
@@ -86,29 +83,31 @@ npx hardhat clean
 ### File Structure
 ```
 /contracts          - Solidity smart contracts
-/scripts            - Deployment and utility scripts
+/scripts            - Build, artifact-generation and solc-cache scripts
 /test               - Hardhat test files
 /frontend           - Frontend application
-  /src              - JavaScript source files
-    /generated      - Auto-generated contract artifacts (ABI, bytecode)
-  /styles           - CSS files
-  index.html        - Main application page
+  /public           - index.html and static assets
+  /src
+    /js             - JavaScript modules (app.js, network-config.js, ...)
+    /css            - Stylesheets
+    /generated      - Contract ABI and bytecode (generated, committed)
+  /dist             - Build output (gitignored)
 /docs               - Project documentation
 ```
 
 ## Development Environment Tips
 
 ### Contract Development
-- Artifacts are gitignored - run `npm run generate` after cloning
+- Hardhat `artifacts/` is gitignored; `frontend/src/generated/abi.js` and `bytecode.js` are committed - run `npm run generate` after any contract change so they match
 - Use `npx hardhat compile --force` to force recompilation
 - Frontend artifacts are auto-generated from contract ABIs
 - Local blockchain starts at http://localhost:8545
 
 ### Frontend Development
-- Open `frontend/index.html` directly in browser for local testing
+- `frontend/public/index.html` loads scripts from `../src/`; run `npm run build` and serve `frontend/dist` (e.g. `npx http-server frontend/dist -p 8000`) for local testing
 - MetaMask should connect to localhost:8545 for local development
-- Contract addresses are displayed in deployment output
-- Check browser console for Web3 connection issues
+- Contract addresses are shown in the app after deploying from the Deploy form
+- Check browser console for wallet/provider connection issues
 
 ### Common Issues
 - **Artifacts missing**: Run `npm run generate`
@@ -127,7 +126,7 @@ npx hardhat clean
 - Framework preset: Other (no framework)
 - Dev command: `npm run serve` (local development only, NOT for deployment)
 - All settings are defined in `vercel.json` and should match Project Settings
-- **IMPORTANT**: Production deployments should NOT have overrides - they should use settings from `vercel.json`
+- Production deployments use the settings from `vercel.json`; do not add overrides in Project Settings
 
 ### Security Considerations
 - **Private Keys**: Never commit .env files or private keys
@@ -137,16 +136,11 @@ npx hardhat clean
 - **Immutability**: Contracts cannot be upgraded after deployment
 
 ### Environment Variables
-Create `.env` file (never commit):
-```
-PRIVATE_KEY=your_private_key_here
-INFURA_API_KEY=your_infura_key_here
-ETHERSCAN_API_KEY=your_etherscan_key_here
-```
+No script or `hardhat.config.js` currently reads environment variables. If you add a network that needs keys, keep them in `.env` (gitignored) and never commit it.
 
 ## Documentation Requirements
 
-**CRITICAL**: Update documentation when making changes.
+A task is complete only when the documentation it affects is updated.
 
 ### Files to Update
 - `README.md` - Installation, usage, features, configuration
@@ -162,8 +156,6 @@ ETHERSCAN_API_KEY=your_etherscan_key_here
 - [ ] Verify cross-references between docs
 - [ ] Check for outdated information
 - [ ] Update table of contents if needed
-
-**A task is NOT complete until documentation is updated.**
 
 ## Key Project Conventions
 
@@ -220,7 +212,7 @@ npm install              # Install dependencies
 npx hardhat compile      # Compile contracts
 npm run generate         # Generate frontend artifacts
 npm run build            # Full build (compile + generate + frontend)
-npx hardhat test         # Run all tests
+npm run test:all         # Run all tests (contract + frontend)
 npx hardhat node         # Start local blockchain
 ```
 
@@ -228,10 +220,8 @@ npx hardhat node         # Start local blockchain
 - Contract artifacts: `artifacts/contracts/aaas.sol/AccessManagement.json`
 - Frontend artifacts: `frontend/src/generated/abi.js`, `frontend/src/generated/bytecode.js`
 - Test files: `test/*.test.js`
-- Deployment script: `scripts/deploy.js`
 - Artifact generation: `scripts/generate-frontend-artifacts.js`
 
 ### Network Configuration
 - Local: http://localhost:8545 (Chain ID: 31337)
-- Sepolia testnet: Configured in hardhat.config.js
-- Other networks: Add to hardhat.config.js as needed
+- No other networks are configured; add them to `hardhat.config.js` as needed (e.g. Sepolia)

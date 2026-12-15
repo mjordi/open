@@ -40,6 +40,7 @@
     "minimatch": "^11.0.10",
     "postcss": "^8.5.18",
     "serialize-javascript": "^7.0.5",
-    "undici@<6.28.0": "^6.28.0"
+    "undici@<6.28.0": "^6.28.0",
+    "ws": "^8.23.0"
   }
 }

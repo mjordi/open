@@ -5,11 +5,21 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-    # Group all dependencies updates into a single PR
     groups:
-      dependencies:
+      # At most two npm PRs a week, to save CI and Vercel build minutes:
+      # minor/patch updates in one PR that auto-merges, majors in a second PR
+      # for review. One major no longer holds back all the safe updates.
+      minor-and-patch:
         patterns:
           - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      major:
+        patterns:
+          - "*"
+        update-types:
+          - "major"
     # Allow Dependabot to open pull requests
     open-pull-requests-limit: 10
     # Add labels to PRs

@@ -237,17 +237,12 @@ survives that, so the pin is the durable fix and the lockfile bump alone is not.
 
 ### Current overrides
 
+Removed on 2026-12-21 because the parents now require patched versions themselves (verified with a from-scratch lockfile, `npm audit` and `npm run test:all`): `brace-expansion@2`, `brace-expansion@5`, `diff`, `js-yaml`, `postcss`, `serialize-javascript`, `undici@<6.28.0`.
+
 | Override | Pinned to | Reason |
 | :--- | :--- | :--- |
-| `brace-expansion@2` | `^2.1.4` | GHSA-mh99-v99m-4gvg, GHSA-rgw5-rvv9-x895 (high) — unbounded expansion DoS; reached via `minimatch` |
-| `brace-expansion@5` | `^5.0.9` | Same advisories, 5.x line; reached via `glob` → `minimatch` |
-| `diff` | `^8.0.3` | Security pin inherited from "Fix vulnerable dependencies" (#126) |
 | `glob` | `>=11.1.0` | Build-compatibility pin, not an advisory (see #126-era Vercel build fixes) |
-| `js-yaml` | `^4.3.1` | GHSA-5p4m-2wfm-xmqj (high); reached via `mocha` |
 | `minimatch` | `^11.0.10` | GHSA-g3hv-75wg-m249 (moderate) — globparts amplification DoS; `mocha@12` still declares `^10.2.2` and no 10.x is patched, so this deliberately lifts it to 11.x (same line `glob` uses; contract + frontend tests pass) |
-| `postcss` | `^8.5.18` | GHSA-r28c-9q8g-f849 (high); reached via `vitest` → `vite` |
-| `serialize-javascript` | `^7.0.5` | Security pin inherited from "Fix vulnerable dependencies" (#126) |
-| `undici@<6.28.0` | `^6.28.0` | CVE-2026-15157, CVE-2026-16728, CVE-2026-16729 (moderate); reached via `@nomicfoundation/hardhat-utils` |
 | `ws` | `^8.23.0` | GHSA-37g9-w4hg-h9qr (high) — memory exhaustion DoS via unbounded automatic pong responses; `ethers@6.17.0` pins `ws` to exactly `8.21.0`, so only an override lifts it (same 8.x line; contract + frontend tests and an ethers `WebSocketProvider` → `hardhat node` smoke test pass) |
 
 ### Known unfixed advisory: `zod` (GHSA-mrhx-c7xc-m3w5)
@@ -260,20 +255,6 @@ no 3.x release is patched. `hardhat-zod-utils` uses zod 3–only APIs
 `npm audit fix --force` here: it "fixes" this by downgrading to Hardhat 2.
 Zod only validates local Hardhat config and JSON-RPC input, and is not shipped in
 the frontend. Remove this note once Hardhat releases a version on `zod@>=4.6.6`.
-
-### Version-scoped keys
-
-Two entries above use the `name@range` form rather than a bare package name.
-This is deliberate and must be preserved:
-
-- **`undici@<6.28.0`** — the tree contains two copies of `undici`: 6.x under
-  `@nomicfoundation/hardhat-utils` (vulnerable) and 8.x under `jsdom` (already
-  unaffected). A bare `"undici": "^6.28.0"` would force `jsdom` down to a major
-  version it does not support. Scoping the key to `<6.28.0` rewrites only the
-  vulnerable edge.
-- **`brace-expansion@2` / `brace-expansion@5`** — two major lines coexist in the
-  tree and are patched independently. A single bare override would collapse one
-  onto the other.
 
 ### Maintaining these pins
 

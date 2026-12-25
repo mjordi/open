@@ -25,7 +25,7 @@
     "@nomicfoundation/hardhat-mocha": "^4.0.2",
     "@vitest/ui": "^5.1.2",
     "chai": "^6.3.0",
-    "ethers": "^6.17.0",
+    "ethers": "^6.18.0",
     "happy-dom": "^21.0.4",
     "hardhat": "^3.25.0",
     "jsdom": "^31.3.0",

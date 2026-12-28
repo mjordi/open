@@ -239,11 +239,12 @@ survives that, so the pin is the durable fix and the lockfile bump alone is not.
 
 Removed on 2026-12-21 because the parents now require patched versions themselves (verified with a from-scratch lockfile, `npm audit` and `npm run test:all`): `brace-expansion@2`, `brace-expansion@5`, `diff`, `js-yaml`, `postcss`, `serialize-javascript`, `undici@<6.28.0`.
 
+Removed on 2026-12-28 after the same checks: `ws` (`ethers@6.18.0` now pins the patched `8.23.1`; `happy-dom` and `hardhat` resolve to patched 8.x releases).
+
 | Override | Pinned to | Reason |
 | :--- | :--- | :--- |
 | `glob` | `>=11.1.0` | Build-compatibility pin, not an advisory (see #126-era Vercel build fixes) |
 | `minimatch` | `^11.0.10` | GHSA-g3hv-75wg-m249 (moderate) — globparts amplification DoS; `mocha@12` still declares `^10.2.2` and no 10.x is patched, so this deliberately lifts it to 11.x (same line `glob` uses; contract + frontend tests pass) |
-| `ws` | `^8.23.0` | GHSA-37g9-w4hg-h9qr (high) — memory exhaustion DoS via unbounded automatic pong responses; `ethers@6.17.0` pins `ws` to exactly `8.21.0`, so only an override lifts it (same 8.x line; contract + frontend tests and an ethers `WebSocketProvider` → `hardhat node` smoke test pass) |
 
 ### Known unfixed advisory: `zod` (GHSA-mrhx-c7xc-m3w5)
 
